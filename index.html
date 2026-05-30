@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PANDASPORTS</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --black:#050505;
+  --white:#f5f0e8;
+  --green:#00ff87;
+  --orange:#ff6b35;
+  --red:#ff2d55;
+  --gray:#1a1a1a;
+  --gray2:#252525;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ── CURSOR ── */
+#CUR{
+  position:fixed;width:14px;height:14px;
+  background:var(--green);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:difference;
+  transition:width .15s,height .15s;
+}
+#CUR2{
+  position:fixed;width:44px;height:44px;
+  border:1.5px solid rgba(0,255,135,.45);border-radius:50%;
+  pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+}
+
+/* ── PROGRESS BAR ── */
+#PROG{
+  position:fixed;top:0;left:0;height:2px;
+  background:var(--green);z-index:9990;width:0%;
+  box-shadow:0 0 8px var(--green);
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.4rem 3rem;
+  background:linear-gradient(to bottom,rgba(5,5,5,.9),transparent);
+}
+.logo{font-size:1.6rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.logo span{color:var(--green)}
+.navlinks{display:flex;gap:2rem;list-style:none}
+.navlinks a{
+  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(245,240,232,.55);text-decoration:none;
+  transition:color .2s;font-weight:500;
+}
+.navlinks a:hover{color:var(--green)}
+
+/* ═══════════════════════════════════
+   HERO — tall scroll container
+═══════════════════════════════════ */
+#HERO{position:relative;height:600vh;background:var(--black)}
+
+#STICKY{
+  position:sticky;top:0;height:100vh;
+  overflow:hidden;display:flex;
+  align-items:center;justify-content:center;
+}
+
+/* sky */
+#SKY{
+  position:absolute;top:0;left:0;right:0;bottom:45%;
+  background:radial-gradient(ellipse at 50% 120%,#0a1520 0%,#020208 60%,#000 100%);
+  overflow:hidden;
+}
+/* field */
+#FLD{
+  position:absolute;bottom:0;left:0;right:0;height:55%;
+  background:linear-gradient(180deg,#071407 0%,#0c2210 60%,#0e2e12 100%);
+  overflow:hidden;
+}
+.fline{position:absolute;background:rgba(255,255,255,.055)}
+.fline-h{height:1px;left:0;right:0}
+.fline-v{width:1px;top:0;bottom:0}
+.fcircle{
+  position:absolute;bottom:-90px;left:50%;transform:translateX(-50%);
+  width:200px;height:200px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.055);
+}
+/* spotlight beams */
+.beam{
+  position:absolute;bottom:55%;
+  width:3px;
+  transform-origin:bottom center;
+  opacity:.35;
+}
+.beam::after{
+  content:'';position:absolute;top:-8px;left:50%;
+  transform:translateX(-50%);
+  width:12px;height:12px;border-radius:50%;
+  background:#fffce0;
+  box-shadow:0 0 18px 8px rgba(255,252,200,.7),0 0 50px 20px rgba(255,252,200,.2);
+}
+
+/* scanline */
+.scanline{
+  position:absolute;left:0;right:0;height:1px;
+  background:rgba(0,255,135,.08);
+  animation:scan 10s linear infinite;pointer-events:none;
+}
+@keyframes scan{0%{top:0}100%{top:100%}}
+
+/* ── GOAL ── */
+#GOAL{
+  position:absolute;
+  left:50%;bottom:45%;
+  transform:translateX(-50%) scaleY(0);
+  transform-origin:bottom center;
+  width:300px;height:190px;
+  opacity:0;
+  transition:none;
+}
+#GOAL svg{width:100%;height:100%}
+
+/* ── PANDA ── */
+#PND{
+  position:absolute;
+  bottom:45%;left:50%;
+  transform:translateX(-50%);
+  width:200px;height:270px;
+  transform-origin:bottom center;
+}
+#PND svg{width:100%;height:100%}
+
+/* ── BALL ── */
+#BLL{
+  position:absolute;
+  width:58px;height:58px;
+  z-index:20;
+  filter:drop-shadow(0 0 16px rgba(255,107,53,.6));
+}
+#BLL svg{width:100%;height:100%}
+
+/* ── TRAIL CANVAS ── */
+#TRC{
+  position:absolute;top:0;left:0;
+  width:100%;height:100%;
+  pointer-events:none;z-index:5;
+}
+
+/* ── HUD ── */
+#HUD{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  pointer-events:none;opacity:0;
+  transition:opacity .6s;
+}
+#HUD.on{opacity:1}
+.hcorner{position:absolute;width:55px;height:55px}
+.hcorner svg{width:100%;height:100%}
+.htl{top:5.5rem;left:2.5rem}
+.htr{top:5.5rem;right:2.5rem}
+.hbl{bottom:2.5rem;left:2.5rem}
+.hbr{bottom:2.5rem;right:2.5rem}
+.hstat{
+  position:absolute;
+  transition:opacity .4s;
+}
+.hstat-label{
+  font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--green);opacity:.7;font-weight:600;
+}
+.hstat-value{
+  font-size:2.8rem;font-weight:900;color:var(--white);line-height:1;
+}
+.hsl{top:5.5rem;left:3.5rem}
+.hsr{top:5.5rem;right:3.5rem;text-align:right}
+
+/* ── HERO TITLE ── */
+#HTITLE{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;z-index:30;
+  pointer-events:none;opacity:0;
+}
+.eyebrow{
+  display:block;font-size:.68rem;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--green);
+  margin-bottom:.8rem;font-weight:600;
+}
+#HTITLE h1{
+  font-size:clamp(4.5rem,13vw,13rem);
+  font-weight:900;line-height:.88;
+  letter-spacing:.02em;text-transform:uppercase;
+}
+#HTITLE h1 .acc{color:var(--orange)}
+.hsub{
+  font-size:1rem;font-weight:300;
+  color:rgba(245,240,232,.45);
+  margin-top:1.2rem;letter-spacing:.06em;
+}
+.ctabtn{
+  display:inline-block;margin-top:1.8rem;
+  padding:.9rem 2.2rem;
+  background:var(--green);color:var(--black);
+  font-size:.72rem;font-weight:800;
+  letter-spacing:.15em;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;
+  border:none;
+  transition:transform .2s,box-shadow .2s;
+  pointer-events:all;
+}
+.ctabtn:hover{transform:translateY(-3px);box-shadow:0 10px 35px rgba(0,255,135,.45)}
+
+/* ═══ SECTIONS ═══ */
+section{
+  position:relative;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+
+/* ── SECTION COMMON ── */
+.stag{
+  display:block;font-size:.62rem;letter-spacing:.25em;
+  text-transform:uppercase;color:var(--green);
+  margin-bottom:.8rem;font-weight:600;
+  opacity:0;transform:translateY(18px);
+  transition:opacity .6s,transform .6s;
+}
+.stag.in{opacity:1;transform:none}
+
+.shead{
+  font-size:clamp(2.8rem,5.5vw,5.5rem);
+  font-weight:900;line-height:.9;text-transform:uppercase;
+  opacity:0;transform:translateY(25px);
+  transition:opacity .6s .08s,transform .6s .08s;
+}
+.shead.in{opacity:1;transform:none}
+
+/* ── STATS ── */
+#STATS{background:var(--black);padding:7rem 0}
+.stats-w{width:88%;max-width:1200px}
+.statgrid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:2px;margin-top:3.5rem;
+}
+@media(max-width:800px){.statgrid{grid-template-columns:repeat(2,1fr)}}
+.scard{
+  background:var(--gray);padding:2.5rem 1.8rem;
+  position:relative;overflow:hidden;
+  opacity:0;transform:translateY(35px);
+  transition:opacity .6s,transform .6s;
+}
+.scard.in{opacity:1;transform:none}
+.scard::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--green),transparent);
+}
+.scard:hover{background:var(--gray2)}
+.snum{font-size:4.5rem;font-weight:900;line-height:1;color:var(--white)}
+.snum span{color:var(--green)}
+.slabel{
+  font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(245,240,232,.35);margin-top:.4rem;font-weight:600;
+}
+.sdesc{font-size:.82rem;color:rgba(245,240,232,.45);margin-top:.8rem;line-height:1.65}
+
+/* ── FEATURES ── */
+#FEATS{background:#060606;padding:7rem 0;align-items:flex-start}
+.feats-w{
+  width:88%;max-width:1200px;
+  display:grid;grid-template-columns:1fr 1fr;gap:5rem;
+  align-items:start;
+}
+@media(max-width:800px){.feats-w{grid-template-columns:1fr}}
+.feats-l{padding-top:1rem}
+.flist{margin-top:2.5rem}
+.fitem{
+  border-top:1px solid var(--gray);padding:1.8rem 0;
+  display:flex;gap:1.2rem;
+  opacity:0;transform:translateX(-25px);
+  transition:opacity .6s,transform .6s;
+}
+.fitem.in{opacity:1;transform:none}
+.fnum{
+  font-size:.6rem;color:var(--green);opacity:.65;
+  padding-top:.3rem;min-width:26px;
+  font-weight:700;letter-spacing:.1em;
+}
+.fcon h3{
+  font-size:1.6rem;font-weight:800;margin-bottom:.4rem;
+  text-transform:uppercase;letter-spacing:.02em;
+}
+.fcon p{font-size:.85rem;color:rgba(245,240,232,.45);line-height:1.7}
+
+/* ── PHONE ── */
+.phone{
+  display:flex;align-items:center;justify-content:center;
+}
+.pframe{
+  width:275px;height:555px;
+  background:var(--gray);border-radius:38px;
+  border:2px solid #2e2e2e;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.04),
+             0 60px 100px rgba(0,0,0,.85),
+             0 0 50px rgba(0,255,135,.06);
+}
+.pscreen{
+  width:100%;height:100%;background:#080808;
+  display:flex;flex-direction:column;
+  padding:2.8rem 1.4rem 1.4rem;gap:.85rem;
+}
+.ptime{
+  font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(245,240,232,.25);margin-bottom:.2rem;
+}
+.pmet{background:var(--gray2);border-radius:12px;padding:.9rem}
+.pmet-l{
+  font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(245,240,232,.35);margin-bottom:.3rem;font-weight:600;
+}
+.pmet-v{font-size:1.75rem;font-weight:800;color:var(--green);line-height:1}
+.pmet-v.orange{color:var(--orange)}
+.pcht{
+  background:var(--gray2);border-radius:12px;flex:1;overflow:hidden;
+  position:relative;
+}
+.pcht svg{width:100%;height:100%}
+.pbadge{
+  background:rgba(0,255,135,.08);border-radius:12px;
+  border:1px solid rgba(0,255,135,.2);padding:.9rem;
+}
+.pbadge .pmet-l{color:rgba(0,255,135,.6)}
+.pbadge .pmet-v{color:var(--green)}
+.pbar-row{
+  font-size:.52rem;letter-spacing:.1em;
+  color:rgba(245,240,232,.2);margin-top:auto;font-weight:600;
+}
+
+/* ── PRICING ── */
+#PRICE{background:var(--black);padding:7rem 0;align-items:flex-start}
+.price-w{width:88%;max-width:1200px}
+.pgrid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:2px;margin-top:3.5rem;
+}
+@media(max-width:800px){.pgrid{grid-template-columns:1fr}}
+.pcard{
+  background:var(--gray);padding:2.8rem 2rem;
+  position:relative;overflow:hidden;
+  opacity:0;transform:translateY(40px);
+  transition:opacity .7s,transform .7s;
+}
+.pcard.in{opacity:1;transform:none}
+.pcard.hot{background:var(--green)}
+.pcard.hot *{color:var(--black)!important}
+.phot-badge{
+  position:absolute;top:1.4rem;right:1.4rem;
+  font-size:.52rem;letter-spacing:.14em;
+  background:var(--black);color:var(--green)!important;
+  padding:.3rem .7rem;font-weight:800;text-transform:uppercase;
+}
+.pname{
+  font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(245,240,232,.4);margin-bottom:1.2rem;font-weight:700;
+}
+.pamt{font-size:4rem;font-weight:900;line-height:1;color:var(--white)}
+.pper{font-size:.82rem;color:rgba(245,240,232,.4);margin-bottom:1.8rem}
+.pfeats{list-style:none;margin-bottom:2.2rem}
+.pfeats li{
+  font-size:.82rem;color:rgba(245,240,232,.65);
+  padding:.55rem 0;border-bottom:1px solid rgba(255,255,255,.05);
+  display:flex;gap:.7rem;align-items:center;
+}
+.pfeats li::before{
+  content:'→';color:var(--green);
+  font-size:.75rem;font-weight:800;flex-shrink:0;
+}
+.pcard.hot .pfeats li::before{color:var(--black)}
+.pcta{
+  display:block;width:100%;padding:.9rem;
+  background:transparent;border:1px solid rgba(245,240,232,.2);
+  color:var(--white);font-size:.68rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
+  transition:background .2s,color .2s;
+}
+.pcta:hover{background:var(--white);color:var(--black)}
+.pcard.hot .pcta{
+  background:var(--black);border-color:var(--black);
+  color:var(--green)!important;
+}
+
+/* ── TESTIMONIALS ── */
+#TESTI{background:#040404;padding:7rem 0;overflow:hidden}
+.testi-w{width:88%;max-width:1200px}
+.ttrack{
+  display:flex;gap:1.5rem;
+  margin-top:3.5rem;
+  width:max-content;
+  animation:tscroll 35s linear infinite;
+}
+.ttrack:hover{animation-play-state:paused}
+@keyframes tscroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tcard{
+  width:340px;flex-shrink:0;
+  background:var(--gray);padding:1.8rem;
+  position:relative;
+}
+.tcard::before{
+  content:'"';
+  position:absolute;top:-.3rem;left:1.2rem;
+  font-size:5rem;font-weight:900;color:var(--green);
+  line-height:1;opacity:.18;
+}
+.ttext{
+  font-size:.88rem;line-height:1.7;
+  color:rgba(245,240,232,.65);
+  margin-bottom:1.2rem;position:relative;z-index:1;
+}
+.tauthor{display:flex;align-items:center;gap:.9rem}
+.tavatar{
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;font-weight:900;color:var(--black);flex-shrink:0;
+}
+.tname{font-size:.7rem;letter-spacing:.1em;color:var(--white);font-weight:700}
+.trole{font-size:.72rem;color:rgba(245,240,232,.3);margin-top:.15rem}
+
+/* ── FINAL CTA ── */
+#FCTA{
+  background:var(--green);color:var(--black);
+  padding:8rem 3rem;text-align:center;
+  min-height:60vh;
+}
+#FCTA .shead{color:var(--black);opacity:1;transform:none;font-size:clamp(3.5rem,9vw,9rem)}
+#FCTA .stag{color:rgba(0,0,0,.45);opacity:1;transform:none}
+.fsub{font-size:1rem;color:rgba(0,0,0,.45);margin-top:.8rem}
+.cta-dark{
+  display:inline-block;margin-top:2.5rem;
+  padding:1.1rem 2.8rem;
+  background:var(--black);color:var(--green);
+  font-size:.75rem;font-weight:800;
+  letter-spacing:.15em;text-transform:uppercase;
+  text-decoration:none;
+  transition:transform .2s,box-shadow .2s;
+  cursor:pointer;
+}
+.cta-dark:hover{transform:translateY(-3px);box-shadow:0 16px 50px rgba(0,0,0,.4)}
+
+/* ── FOOTER ── */
+footer{
+  background:#020202;padding:2.5rem 3rem;
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--gray);
+  flex-wrap:wrap;gap:1rem;
+}
+footer .logo{font-size:1.1rem}
+footer p{
+  font-size:.58rem;letter-spacing:.1em;
+  color:rgba(245,240,232,.25);font-weight:600;
+  text-transform:uppercase;
+}
+
+/* ── NOISE ── */
+#NOISE{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  z-index:9985;pointer-events:none;opacity:.022;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:no-anim .18s steps(2) infinite;
+}
+@keyframes no-anim{
+  0%,100%{background-position:0 0}
+  50%{background-position:-40px -40px}
+}
+
+/* goal net lines */
+.nline{stroke:rgba(255,255,255,.35);stroke-width:.8;fill:none}
+/* speed lines */
+.spl{
+  position:absolute;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,107,53,.85),transparent);
+  border-radius:1px;pointer-events:none;
+}
+</style>
+</head>
+<body>
+
+<div id="NOISE"></div>
+<div id="PROG"></div>
+<div id="CUR"></div>
+<div id="CUR2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">PANDA<span>SPORTS</span></div>
+  <ul class="navlinks">
+    <li><a href="#FEATS">Features</a></li>
+    <li><a href="#PRICE">Precios</a></li>
+    <li><a href="#TESTI">Reviews</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO SCROLL SCENE ═══ -->
+<section id="HERO">
+  <div id="STICKY">
+
+    <div id="SKY">
+      <div class="scanline"></div>
+    </div>
+
+    <div id="FLD">
+      <div class="fline fline-h" style="top:30%"></div>
+      <div class="fline fline-h" style="top:65%"></div>
+      <div class="fline fline-v" style="left:25%"></div>
+      <div class="fline fline-v" style="left:50%"></div>
+      <div class="fline fline-v" style="left:75%"></div>
+      <div class="fcircle"></div>
+    </div>
+
+    <canvas id="TRC"></canvas>
+
+    <!-- GOAL -->
+    <div id="GOAL">
+      <svg viewBox="0 0 300 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="0" width="9" height="168" fill="#d8d8d8" rx="2"/>
+        <rect x="289" y="0" width="9" height="168" fill="#d8d8d8" rx="2"/>
+        <rect x="2" y="0" width="296" height="9" fill="#d8d8d8" rx="2"/>
+        <line x1="32" y1="9" x2="32" y2="168" class="nline"/>
+        <line x1="62" y1="9" x2="62" y2="168" class="nline"/>
+        <line x1="92" y1="9" x2="92" y2="168" class="nline"/>
+        <line x1="122" y1="9" x2="122" y2="168" class="nline"/>
+        <line x1="152" y1="9" x2="152" y2="168" class="nline"/>
+        <line x1="182" y1="9" x2="182" y2="168" class="nline"/>
+        <line x1="212" y1="9" x2="212" y2="168" class="nline"/>
+        <line x1="242" y1="9" x2="242" y2="168" class="nline"/>
+        <line x1="272" y1="9" x2="272" y2="168" class="nline"/>
+        <line x1="11" y1="36" x2="289" y2="36" class="nline"/>
+        <line x1="11" y1="68" x2="289" y2="68" class="nline"/>
+        <line x1="11" y1="100" x2="289" y2="100" class="nline"/>
+        <line x1="11" y1="132" x2="289" y2="132" class="nline"/>
+        <rect x="0" y="168" width="300" height="5" fill="rgba(255,255,255,.25)" rx="1"/>
+      </svg>
+    </div>
+
+    <!-- PANDA SVG -->
+    <div id="PND">
+      <svg id="PSVG" viewBox="0 0 200 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Shadow -->
+        <ellipse cx="100" cy="258" rx="48" ry="5.5" fill="rgba(0,0,0,.45)"/>
+        <!-- Body -->
+        <ellipse cx="100" cy="183" rx="54" ry="62" fill="#efefef"/>
+        <!-- Legs -->
+        <ellipse id="LL" cx="73" cy="237" rx="17" ry="22" fill="#1a1a1a" transform-origin="73px 205px"/>
+        <ellipse id="LR" cx="127" cy="237" rx="17" ry="22" fill="#1a1a1a" transform-origin="127px 205px"/>
+        <!-- Feet -->
+        <ellipse cx="68" cy="250" rx="15" ry="7" fill="#1a1a1a"/>
+        <ellipse cx="132" cy="250" rx="15" ry="7" fill="#1a1a1a"/>
+        <!-- Kick leg (right one animated) -->
+        <ellipse id="KL" cx="127" cy="237" rx="17" ry="30" fill="#1a1a1a" transform-origin="127px 205px"/>
+        <!-- Arms -->
+        <ellipse id="AL" cx="49" cy="168" rx="13" ry="30" fill="#1a1a1a" transform-origin="49px 152px" transform="rotate(-18 49 152)"/>
+        <ellipse id="AR" cx="151" cy="168" rx="13" ry="30" fill="#1a1a1a" transform-origin="151px 152px" transform="rotate(18 151 152)"/>
+        <!-- Head -->
+        <ellipse cx="100" cy="102" rx="52" ry="51" fill="#efefef"/>
+        <!-- Ears -->
+        <ellipse cx="54" cy="62" rx="21" ry="21" fill="#1a1a1a"/>
+        <ellipse cx="146" cy="62" rx="21" ry="21" fill="#1a1a1a"/>
+        <ellipse cx="54" cy="62" rx="11" ry="11" fill="#2c2c2c"/>
+        <ellipse cx="146" cy="62" rx="11" ry="11" fill="#2c2c2c"/>
+        <!-- Eye patches -->
+        <ellipse cx="78" cy="97" rx="19" ry="17" fill="#1a1a1a"/>
+        <ellipse cx="122" cy="97" rx="19" ry="17" fill="#1a1a1a"/>
+        <!-- Eyes -->
+        <circle cx="78" cy="96" r="9" fill="white"/>
+        <circle cx="122" cy="96" r="9" fill="white"/>
+        <circle id="EL" cx="80" cy="95" r="5.5" fill="#1a1a1a"/>
+        <circle id="ER" cx="124" cy="95" r="5.5" fill="#1a1a1a"/>
+        <circle cx="82" cy="92" r="2.2" fill="white"/>
+        <circle cx="126" cy="92" r="2.2" fill="white"/>
+        <!-- Nose -->
+        <ellipse cx="100" cy="110" rx="10" ry="7" fill="#1a1a1a"/>
+        <ellipse cx="100" cy="109" rx="5" ry="3.5" fill="#2a2a2a"/>
+        <!-- Mouth -->
+        <path d="M89 118 Q100 127 111 118" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- Bandana -->
+        <path d="M60 132 Q100 122 140 132 L136 146 Q100 140 64 146 Z" fill="#ff6b35" opacity=".92"/>
+        <text x="100" y="143" text-anchor="middle" font-size="9.5" font-weight="800" fill="white" opacity=".82" font-family="sans-serif" letter-spacing="2">PANDA</text>
+        <!-- Jersey -->
+        <text x="100" y="195" text-anchor="middle" font-size="24" font-weight="900" fill="#1a1a1a" opacity=".1" font-family="sans-serif">10</text>
+        <!-- Sweat drops -->
+        <circle id="SW1" cx="142" cy="78" r="3.5" fill="#7ad4ff" opacity="0"/>
+        <circle id="SW2" cx="150" cy="67" r="2.5" fill="#7ad4ff" opacity="0"/>
+        <circle id="SW3" cx="157" cy="80" r="3" fill="#7ad4ff" opacity="0"/>
+      </svg>
+    </div>
+
+    <!-- BALL -->
+    <div id="BLL">
+      <svg viewBox="0 0 58 58" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="29" cy="29" r="27" fill="#f5f0e8" stroke="#1a1a1a" stroke-width="1.2"/>
+        <path d="M29 2L22 17h14Z" fill="#1a1a1a"/>
+        <path d="M56 29L41 22v14Z" fill="#1a1a1a"/>
+        <path d="M29 56L36 41H22Z" fill="#1a1a1a"/>
+        <path d="M2 29L17 36V22Z" fill="#1a1a1a"/>
+        <path d="M22 17L17 22l4 13 8 3 8-3 4-13-5-5Z" fill="#1a1a1a" opacity=".88"/>
+        <ellipse cx="19" cy="19" rx="5.5" ry="3.5" fill="rgba(255,255,255,.55)" transform="rotate(-30 19 19)"/>
+      </svg>
+    </div>
+
+    <!-- SPEED LINES container -->
+    <div id="SPL" style="position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:15"></div>
+
+    <!-- HUD -->
+    <div id="HUD">
+      <div class="hcorner htl"><svg viewBox="0 0 55 55" fill="none"><path d="M0 55L0 0L55 0" stroke="#00ff87" stroke-width="1.5" opacity=".6"/></svg></div>
+      <div class="hcorner htr"><svg viewBox="0 0 55 55" fill="none"><path d="M55 55L55 0L0 0" stroke="#00ff87" stroke-width="1.5" opacity=".6"/></svg></div>
+      <div class="hcorner hbl"><svg viewBox="0 0 55 55" fill="none"><path d="M0 0L0 55L55 55" stroke="#00ff87" stroke-width="1.5" opacity=".6"/></svg></div>
+      <div class="hcorner hbr"><svg viewBox="0 0 55 55" fill="none"><path d="M55 0L55 55L0 55" stroke="#00ff87" stroke-width="1.5" opacity=".6"/></svg></div>
+      <div class="hstat hsl">
+        <div class="hstat-label">Velocidad km/h</div>
+        <div class="hstat-value" id="HV">0</div>
+      </div>
+      <div class="hstat hsr">
+        <div class="hstat-label">Potencia</div>
+        <div class="hstat-value" id="HP">0%</div>
+      </div>
+    </div>
+
+    <!-- HERO TITLE -->
+    <div id="HTITLE">
+      <span class="eyebrow">La revolución del deporte digital</span>
+      <h1>PANDA<br><span class="acc">SPORTS</span></h1>
+      <p class="hsub">Analítica deportiva · Inteligencia artificial · Sin límites</p>
+      <a href="#STATS" class="ctabtn">Empezar ahora →</a>
+    </div>
+
+  </div><!-- /STICKY -->
+</section>
+
+<!-- ═══ STATS ═══ -->
+<section id="STATS">
+  <div class="stats-w">
+    <span class="stag">Números que importan</span>
+    <h2 class="shead">RENDIMIENTO<br>SIN IGUAL</h2>
+    <div class="statgrid">
+      <div class="scard">
+        <div class="snum"><span id="C1">0</span>K+</div>
+        <div class="slabel">Atletas activos</div>
+        <div class="sdesc">Deportistas de élite confían en nuestra plataforma cada día.</div>
+      </div>
+      <div class="scard" style="transition-delay:.1s">
+        <div class="snum"><span id="C2">0</span>%</div>
+        <div class="slabel">Mejora promedio</div>
+        <div class="sdesc">Mejora documentada en los primeros 90 días de uso.</div>
+      </div>
+      <div class="scard" style="transition-delay:.2s">
+        <div class="snum"><span id="C3">0</span>+</div>
+        <div class="slabel">Métricas por sesión</div>
+        <div class="sdesc">Variables analizadas en tiempo real por cada sesión.</div>
+      </div>
+      <div class="scard" style="transition-delay:.3s">
+        <div class="snum"><span id="C4">0</span>ms</div>
+        <div class="slabel">Latencia</div>
+        <div class="sdesc">Procesamos y visualizamos tu rendimiento en tiempo real.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section id="FEATS">
+  <div class="feats-w">
+    <div class="feats-l">
+      <span class="stag">Tecnología de élite</span>
+      <h2 class="shead">DISEÑADO<br>PARA GANAR</h2>
+      <div class="flist">
+        <div class="fitem"><div class="fnum">01</div><div class="fcon"><h3>IA Predictiva</h3><p>Modelos que aprenden de tu patrón de movimiento y predicen lesiones antes de que ocurran, con 94% de precisión.</p></div></div>
+        <div class="fitem" style="transition-delay:.1s"><div class="fnum">02</div><div class="fcon"><h3>Análisis Biométrico</h3><p>Ritmo cardíaco, lactato, VO2 max, fatiga muscular. Sincronizado y analizado en tiempo real desde tu wearable.</p></div></div>
+        <div class="fitem" style="transition-delay:.2s"><div class="fnum">03</div><div class="fcon"><h3>Coach IA Personal</h3><p>Asistente inteligente que habla contigo, ajusta tu plan y te motiva basándose en tu estado físico actual.</p></div></div>
+        <div class="fitem" style="transition-delay:.3s"><div class="fnum">04</div><div class="fcon"><h3>Video 3D Analysis</h3><p>Captura tu técnica desde cualquier ángulo. La IA reconstruye tu movimiento en 3D e identifica mejoras.</p></div></div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="pframe">
+        <div class="pscreen">
+          <div class="ptime">Sesión activa — 14:32</div>
+          <div class="pmet">
+            <div class="pmet-l">Velocidad pico</div>
+            <div class="pmet-v" id="PSP">34.2 <span style="font-size:.95rem;opacity:.5">km/h</span></div>
+          </div>
+          <div class="pmet">
+            <div class="pmet-l">Ritmo cardíaco</div>
+            <div class="pmet-v orange" id="PHR">172 <span style="font-size:.95rem;opacity:.5">bpm</span></div>
+          </div>
+          <div class="pcht">
+            <svg viewBox="0 0 255 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00ff87" stop-opacity=".2"/><stop offset="100%" stop-color="#00ff87" stop-opacity="0"/></linearGradient></defs>
+              <path id="CPP" d="M0 110 L25 90 L50 80 L75 95 L100 70 L125 55 L150 60 L175 40 L200 32 L225 38 L255 18" stroke="#00ff87" stroke-width="2" fill="none"/>
+              <path id="CPA" d="M0 110 L25 90 L50 80 L75 95 L100 70 L125 55 L150 60 L175 40 L200 32 L225 38 L255 18 L255 140 L0 140Z" fill="url(#cg)"/>
+              <circle id="CDT" cx="255" cy="18" r="4.5" fill="#00ff87"/>
+            </svg>
+          </div>
+          <div class="pbadge">
+            <div class="pmet-l">Índice de rendimiento</div>
+            <div class="pmet-v">9.4 <span style="font-size:.95rem;opacity:.5">/10</span></div>
+          </div>
+          <div class="pbar-row">▓▓▓▓▓▓▓▓▓░ 94%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section id="PRICE">
+  <div class="price-w">
+    <span class="stag">Planes y precios</span>
+    <h2 class="shead">ELIGE TU<br>NIVEL</h2>
+    <div class="pgrid">
+      <div class="pcard">
+        <div class="pname">Starter</div>
+        <div class="pamt">$0</div>
+        <div class="pper">/ mes — siempre gratis</div>
+        <ul class="pfeats">
+          <li>5 sesiones por mes</li>
+          <li>Métricas básicas</li>
+          <li>App móvil incluida</li>
+          <li>Historial 30 días</li>
+        </ul>
+        <button class="pcta">Empezar gratis</button>
+      </div>
+      <div class="pcard hot" style="transition-delay:.1s">
+        <div class="phot-badge">Más popular</div>
+        <div class="pname">Pro</div>
+        <div class="pamt">$29</div>
+        <div class="pper">/ mes</div>
+        <ul class="pfeats">
+          <li>Sesiones ilimitadas</li>
+          <li>IA Coach personal</li>
+          <li>Análisis biométrico</li>
+          <li>Video 3D Analysis</li>
+          <li>Historial completo</li>
+          <li>Soporte prioritario</li>
+        </ul>
+        <button class="pcta">Empezar Pro</button>
+      </div>
+      <div class="pcard" style="transition-delay:.2s">
+        <div class="pname">Elite Team</div>
+        <div class="pamt">$99</div>
+        <div class="pper">/ mes — hasta 25 atletas</div>
+        <ul class="pfeats">
+          <li>Todo de Pro incluido</li>
+          <li>Dashboard de equipo</li>
+          <li>API de integración</li>
+          <li>Análisis comparativo</li>
+          <li>Manager dedicado</li>
+        </ul>
+        <button class="pcta">Contactar ventas</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section id="TESTI">
+  <div class="testi-w">
+    <span class="stag">Lo que dicen</span>
+    <h2 class="shead">VOCES DE<br>CAMPEONES</h2>
+  </div>
+  <div style="overflow:hidden;width:100%;margin-top:0">
+    <div class="ttrack" id="TT"></div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section id="FCTA">
+  <div>
+    <span class="stag">¿Listo para dominar?</span>
+    <h2 class="shead">ÚNETE AL<br>EQUIPO</h2>
+    <p class="fsub">Más de 50,000 atletas ya entrenan con inteligencia artificial.</p>
+    <a href="#" class="cta-dark">Crear cuenta gratis →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">PANDA<span>SPORTS</span></div>
+  <p>© 2025 PandaSports Inc. — Todos los derechos reservados</p>
+  <p>Hecho con pasión deportiva</p>
+</footer>
+
+<script>
+// ── CURSOR ──────────────────────────────────────────────────
+const CUR = document.getElementById('CUR');
+const CUR2 = document.getElementById('CUR2');
+let mx=window.innerWidth/2, my=window.innerHeight/2;
+let rx=mx, ry=my;
+
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+CUR.style.left=mx+'px'; CUR.style.top=my+'px';
+
+(function animC(){
+  CUR.style.left=mx+'px'; CUR.style.top=my+'px';
+  rx+=(mx-rx)*.13; ry+=(my-ry)*.13;
+  CUR2.style.left=rx+'px'; CUR2.style.top=ry+'px';
+  requestAnimationFrame(animC);
+})();
+
+// ── SPOTLIGHT BEAMS ─────────────────────────────────────────
+const sticky = document.getElementById('STICKY');
+[[8,'100px',-16],[18,'85px',-8],[79,'85px',8],[89,'100px',16]].forEach(([l,h,r])=>{
+  const b=document.createElement('div');
+  b.className='beam';
+  b.style.cssText=`left:${l}%;height:${h};background:linear-gradient(180deg,#fffce0,transparent);transform:rotate(${r}deg)`;
+  sticky.appendChild(b);
+});
+
+// ── STARS ───────────────────────────────────────────────────
+const sky=document.getElementById('SKY');
+for(let i=0;i<130;i++){
+  const s=document.createElement('div');
+  const sz=Math.random()*2.2+.4;
+  const dur=2+Math.random()*4;
+  const del=Math.random()*5;
+  const minO=.05+Math.random()*.15;
+  const maxO=.45+Math.random()*.55;
+  s.style.cssText=`
+    position:absolute;border-radius:50%;background:#fff;
+    left:${Math.random()*100}%;top:${Math.random()*100}%;
+    width:${sz}px;height:${sz}px;
+    animation:twk ${dur}s ${del}s ease-in-out infinite;
+    --mn:${minO};--mx:${maxO};
+  `;
+  sky.appendChild(s);
+}
+const st=document.createElement('style');
+st.textContent='@keyframes twk{0%,100%{opacity:var(--mn)}50%{opacity:var(--mx)}}';
+document.head.appendChild(st);
+
+// ── TRAIL CANVAS ─────────────────────────────────────────────
+const TRC=document.getElementById('TRC');
+const ctx=TRC.getContext('2d');
+let trail=[];
+
+function resizeC(){
+  TRC.width=window.innerWidth;
+  TRC.height=window.innerHeight;
+}
+resizeC();
+window.addEventListener('resize',resizeC);
+
+// ── HELPERS ──────────────────────────────────────────────────
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function easeOut(t){return 1-Math.pow(1-t,3)}
+function easeInOut(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+
+// ── SCROLL ENGINE ─────────────────────────────────────────────
+const HERO=document.getElementById('HERO');
+const PND=document.getElementById('PND');
+const BLL=document.getElementById('BLL');
+const GOAL=document.getElementById('GOAL');
+const HTITLE=document.getElementById('HTITLE');
+const HUD=document.getElementById('HUD');
+const SPLC=document.getElementById('SPL');
+const HV=document.getElementById('HV');
+const HP=document.getElementById('HP');
+
+let lbx=-1,lby=-1;
+
+function mkSpeedLines(cx,cy){
+  SPLC.innerHTML='';
+  for(let i=0;i<14;i++){
+    const l=document.createElement('div');
+    l.className='spl';
+    const ang=(i/14)*360;
+    const len=35+Math.random()*70;
+    const dist=38+Math.random()*28;
+    const rad=(ang*Math.PI)/180;
+    const lx=cx+Math.cos(rad+Math.PI)*dist;
+    const ly=cy+Math.sin(rad+Math.PI)*dist;
+    l.style.cssText=`left:${lx}px;top:${ly}px;width:${len}px;transform:rotate(${ang}deg);opacity:.72`;
+    SPLC.appendChild(l);
+  }
+}
+
+function onScroll(){
+  const sy=window.scrollY;
+  const hh=HERO.offsetHeight;
+  const vh=window.innerHeight;
+  const prog=clamp(sy/(hh-vh),0,1);
+
+  // scroll bar
+  const tot=document.body.scrollHeight-vh;
+  document.getElementById('PROG').style.width=(sy/tot*100)+'%';
+
+  const ww=window.innerWidth;
+
+  // Phase slices
+  const p0=clamp(prog/.15,0,1);        // wind-up
+  const p1=clamp((prog-.15)/.20,0,1);  // kick
+  const p2=clamp((prog-.35)/.30,0,1);  // ball arc
+  const p3=clamp((prog-.65)/.20,0,1);  // goal reveal
+  const p4=clamp((prog-.80)/.20,0,1);  // title
+
+  // ── PANDA kick animations ──────────────────────
+  const KL=document.getElementById('KL');
+  const AL=document.getElementById('AL');
+  const AR=document.getElementById('AR');
+  const EL=document.getElementById('EL');
+  const ER=document.getElementById('ER');
+  const SW1=document.getElementById('SW1');
+  const SW2=document.getElementById('SW2');
+  const SW3=document.getElementById('SW3');
+
+  // kick leg: winds back then swings forward
+  const kickA = -20 + p0*(-40) + p1*80;
+  KL.setAttribute('transform',`rotate(${kickA} 127 205)`);
+
+  // arms counter-swing
+  const armA=p1*45;
+  AL.setAttribute('transform',`rotate(${-18-armA} 49 152)`);
+  AR.setAttribute('transform',`rotate(${18+armA*.5} 151 152)`);
+
+  // eyes determined look
+  if(p1>.5){EL.setAttribute('cx','82');ER.setAttribute('cx','126');}
+  else{EL.setAttribute('cx','80');ER.setAttribute('cx','124');}
+
+  // sweat
+  const sw=(p1>.65)?((1-p2)*.85):0;
+  SW1.setAttribute('opacity',sw);
+  SW2.setAttribute('opacity',sw*.7);
+  SW3.setAttribute('opacity',sw*.9);
+
+  // ── BALL ──────────────────────────────────────
+  const pandaX=ww*.5;
+  const fieldTop=vh*.45; // where field starts from top
+  // Ball starts at panda's kick foot
+  const bsx=pandaX-35;
+  const bsy=vh-fieldTop-32;
+
+  let bx,by,brot,bsc;
+
+  if(prog<.15){
+    // sitting still, wind-up
+    bx=bsx; by=bsy; brot=0; bsc=1;
+  } else if(prog<.35){
+    // launch
+    const t=easeOut(p1);
+    bx=lerp(bsx,ww*.28,t);
+    by=lerp(bsy,bsy-90,t);
+    brot=t*200;bsc=lerp(1,1.12,t);
+    if(p1>.25) mkSpeedLines(bx,by);
+    else SPLC.innerHTML='';
+  } else {
+    SPLC.innerHTML='';
+    if(prog<.88){
+      const t=easeInOut(p2);
+      // quadratic bezier arc
+      const ax=ww*.28, ay=bsy-90;
+      const gx=ww*.5,  gy=fieldTop-65;
+      const px=ww*.5,  py=Math.min(ay,gy)-200; // peak
+      bx=(1-t)*(1-t)*ax+2*(1-t)*t*px+t*t*gx;
+      by=(1-t)*(1-t)*ay+2*(1-t)*t*py+t*t*gy;
+      brot=t*780; bsc=lerp(1.1,.65,p3);
+      // trail
+      if(bx!==lbx||by!==lby) trail.push({x:bx+29,y:by+29,age:0,r:13*bsc});
+    } else {
+      bx=ww*.5-20; by=fieldTop-60; brot=780; bsc=.62;
+    }
+  }
+
+  BLL.style.left=bx+'px';
+  BLL.style.top=by+'px';
+  BLL.style.transform=`rotate(${brot}deg) scale(${bsc})`;
+  lbx=bx;lby=by;
+
+  // ── TRAIL CANVAS ──────────────────────────────
+  ctx.clearRect(0,0,TRC.width,TRC.height);
+  trail.forEach(pt=>{
+    pt.age++;
+    const a=Math.max(0,1-pt.age/28);
+    const r=pt.r*(1-pt.age/36);
+    if(r>0&&a>0){
+      const g=ctx.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,r);
+      g.addColorStop(0,`rgba(255,107,53,${a*.65})`);
+      g.addColorStop(1,`rgba(255,107,53,0)`);
+      ctx.beginPath();ctx.arc(pt.x,pt.y,r,0,Math.PI*2);
+      ctx.fillStyle=g;ctx.fill();
+    }
+  });
+  trail=trail.filter(pt=>pt.age<32);
+
+  // ── GOAL reveal ───────────────────────────────
+  const gs=easeOut(p3);
+  GOAL.style.opacity=p3>0?1:0;
+  GOAL.style.transform=`translateX(-50%) scaleY(${gs}) translateY(${(1-gs)*100}%)`;
+
+  // ── HUD ───────────────────────────────────────
+  HUD.classList.toggle('on',p2>.15);
+  if(p2>.15){
+    HV.textContent=Math.round(easeOut(p2)*142);
+    HP.textContent=Math.round(easeOut(p2)*98)+'%';
+  }
+
+  // ── TITLE ─────────────────────────────────────
+  HTITLE.style.opacity=p4;
+  HTITLE.style.transform=`translate(-50%,calc(-50% + ${(1-p4)*50}px))`;
+}
+
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+
+// ── INTERSECTION OBSERVER ────────────────────────────────────
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')});
+},{threshold:.12});
+document.querySelectorAll('.scard,.fitem,.pcard,.stag,.shead').forEach(el=>io.observe(el));
+
+// ── COUNT UP ─────────────────────────────────────────────────
+const counts=[
+  {el:document.getElementById('C1'),target:50,dec:0},
+  {el:document.getElementById('C2'),target:34,dec:0},
+  {el:document.getElementById('C3'),target:200,dec:0},
+  {el:document.getElementById('C4'),target:80,dec:0},
+];
+const co=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const idx=+e.target.dataset.i;
+    const c=counts[idx];
+    const t0=performance.now();
+    const dur=1400;
+    (function up(now){
+      const elapsed=now-t0;
+      const t=Math.min(elapsed/dur,1);
+      const v=easeOut(t)*c.target;
+      c.el.textContent=c.dec?v.toFixed(1):Math.round(v);
+      if(t<1)requestAnimationFrame(up);
+    })(t0);
+    co.unobserve(e.target);
+  });
+},{threshold:.5});
+counts.forEach((c,i)=>{c.el.dataset.i=i;co.observe(c.el)});
+
+// ── PHONE LIVE METRICS ───────────────────────────────────────
+let ph=0;
+setInterval(()=>{
+  ph+=.025;
+  const sp=document.getElementById('PSP');
+  const hr=document.getElementById('PHR');
+  const dt=document.getElementById('CDT');
+  if(sp){
+    const v=(34.2+Math.sin(ph*1.4)*2.3).toFixed(1);
+    sp.innerHTML=`${v} <span style="font-size:.95rem;opacity:.5">km/h</span>`;
+  }
+  if(hr){
+    const h=Math.round(172+Math.sin(ph*2.1)*9);
+    hr.innerHTML=`${h} <span style="font-size:.95rem;opacity:.5">bpm</span>`;
+  }
+  if(dt){
+    dt.setAttribute('cx',235+Math.sin(ph)*20);
+    dt.setAttribute('cy',18+Math.sin(ph*1.6)*12);
+  }
+},90);
+
+// ── TESTIMONIALS ─────────────────────────────────────────────
+const TDATA=[
+  {t:'PandaSports cambió por completo mi forma de entrenar. En 3 meses mejoré mi marca personal en 12%. El coach IA es increíblemente preciso.',n:'Carlos M.',r:'Atleta de triatlón',c:'#00ff87'},
+  {t:'Como entrenadora de un equipo de fútbol femenino necesitaba datos reales. PandaSports me da exactamente eso, con una interfaz que el equipo ama.',n:'Laura G.',r:'Entrenadora de fútbol',c:'#ff6b35'},
+  {t:'La predicción de lesiones me salvó la temporada. El sistema detectó sobrecarga en mi tendón de Aquiles antes de que yo sintiera nada.',n:'Andrés R.',r:'Corredor de maratón',c:'#60c8ff'},
+  {t:'La mejor inversión que hice para mi carrera. El análisis de video 3D me mostró errores en mi técnica que nadie más había detectado.',n:'Sofía V.',r:'Nadadora competitiva',c:'#ff2d55'},
+  {t:'Tenemos 18 atletas en el plan Elite. El dashboard del equipo nos ahorra 5 horas semanales de análisis manual. Absolutamente indispensable.',n:'Martín P.',r:'Director deportivo',c:'#00ff87'},
+  {t:'La sincronización con mi wearable es perfecta. Datos en tiempo real durante el entrenamiento, análisis completo después. Sin fricciones.',n:'Elena K.',r:'Ciclista profesional',c:'#ff6b35'},
+];
+const TT=document.getElementById('TT');
+function mkTCard(d){
+  const el=document.createElement('div');
+  el.className='tcard';
+  const ini=d.n.split(' ').map(x=>x[0]).join('');
+  el.innerHTML=`<div class="ttext">${d.t}</div><div class="tauthor"><div class="tavatar" style="background:${d.c}">${ini}</div><div><div class="tname">${d.n}</div><div class="trole">${d.r}</div></div></div>`;
+  return el;
+}
+[...TDATA,...TDATA].forEach(d=>TT.appendChild(mkTCard(d)));
+
+// ── CLICK PARTICLES ──────────────────────────────────────────
+document.addEventListener('click',e=>{
+  for(let i=0;i<8;i++){
+    const p=document.createElement('div');
+    const ang=(i/8)*Math.PI*2;
+    const dist=45+Math.random()*55;
+    const dur=.4+Math.random()*.4;
+    const sz=3+Math.random()*4;
+    p.style.cssText=`
+      position:fixed;border-radius:50%;pointer-events:none;z-index:9970;
+      left:${e.clientX}px;top:${e.clientY}px;
+      width:${sz}px;height:${sz}px;
+      background:${Math.random()>.5?'#00ff87':'#ff6b35'};
+      transform:translate(-50%,-50%);
+      animation:pfx ${dur}s ease-out forwards;
+      --tx:${Math.cos(ang)*dist}px;--ty:${Math.sin(ang)*dist}px;
+    `;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),dur*1000+50);
+  }
+});
+const pst=document.createElement('style');
+pst.textContent='@keyframes pfx{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(0)}}';
+document.head.appendChild(pst);
+</script>
+</body>
+</html>
